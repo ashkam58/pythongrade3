@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { MessageCircle, Send, Sparkles, X } from 'lucide-react';
-import { getGeminiHelp } from '../services/geminiService';
+import { getHint } from '../services/hints';
 import { ChatMessage } from '../types';
 
 interface GeminiTutorProps {
@@ -11,7 +11,7 @@ interface GeminiTutorProps {
 export const GeminiTutor: React.FC<GeminiTutorProps> = ({ context, currentCode }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
-    { role: 'model', text: "Hi! I'm your AI Coding Buddy. Stuck? Ask me anything!" }
+    { role: 'model', text: "Hi! I'm your Hint Buddy. Stuck? Tell me what you are trying to do." }
   ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -31,7 +31,7 @@ export const GeminiTutor: React.FC<GeminiTutorProps> = ({ context, currentCode }
     setMessages(prev => [...prev, { role: 'user', text: userMsg }]);
     setLoading(true);
 
-    const response = await getGeminiHelp(context, currentCode, userMsg);
+    const response = getHint(context, userMsg);
 
     setMessages(prev => [...prev, { role: 'model', text: response }]);
     setLoading(false);
@@ -44,7 +44,7 @@ export const GeminiTutor: React.FC<GeminiTutorProps> = ({ context, currentCode }
         className="fixed bottom-6 right-6 bg-purple-600 text-white p-4 rounded-full shadow-xl hover:bg-purple-700 transition-all hover:scale-110 z-50 flex items-center gap-2"
       >
         <Sparkles size={24} />
-        <span className="font-bold hidden md:inline">Ask AI Buddy</span>
+        <span className="font-bold hidden md:inline">Need a hint?</span>
       </button>
     );
   }
@@ -55,7 +55,7 @@ export const GeminiTutor: React.FC<GeminiTutorProps> = ({ context, currentCode }
       <div className="bg-purple-600 text-white p-3 flex justify-between items-center">
         <div className="flex items-center gap-2">
           <Sparkles size={20} />
-          <h3 className="font-bold">AI Coding Buddy</h3>
+          <h3 className="font-bold">Hint Buddy</h3>
         </div>
         <button onClick={() => setIsOpen(false)} className="hover:bg-purple-500 rounded p-1">
           <X size={20} />

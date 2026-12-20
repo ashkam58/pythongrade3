@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Play, RotateCcw, CheckCircle, AlertCircle, Bug, Trash2, ArrowRight } from 'lucide-react';
 import { BugChallenge } from '../types';
-import { generateBugChallenge } from '../services/geminiService';
+import { nextBug } from '../services/hints';
 
 // --- Shared Components ---
 const OutputBox = ({ output, error }: { output: string[], error?: string }) => (
@@ -143,14 +143,13 @@ export const BugSmash: React.FC<{ updateCode: (c: string) => void }> = ({ update
     }
   };
 
-  const generateNewLevel = async () => {
-      // Use Gemini to make a new level
-      const newBug = await generateBugChallenge();
+  const generateNewLevel = () => {
+      const newBug = nextBug();
       const newId = challenges.length + 1;
       const newChallenge: BugChallenge = {
           id: newId,
           brokenCode: newBug.broken,
-          correctCode: [`print("${newBug.broken.replace(/print|[()]/g, '')}")`, newBug.broken.replace('(', '("').replace(')', '")')], 
+          correctCode: newBug.fixed,
           hint: newBug.hint,
           solved: false
       };
@@ -220,7 +219,7 @@ export const BugSmash: React.FC<{ updateCode: (c: string) => void }> = ({ update
                 )}
                  {feedback === 'success' && currentId === challenges.length && (
                     <button onClick={generateNewLevel} className="flex-1 bg-funfair-blue hover:bg-blue-600 text-white font-bold py-3 rounded-xl">
-                        AI Generate New Level ✨
+                        One more bug ✨
                     </button>
                 )}
             </div>
